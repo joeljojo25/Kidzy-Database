@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#217e50">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<title>Kidzy Insight</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:#194a34;font:16px system-ui;display:flex;flex-direction:column;height:100dvh}header{padding:12px;background:white}details{margin-top:8px}button,input{font:inherit;padding:8px;max-width:100%}iframe{flex:1;min-height:0;width:100%;border:0}p:empty{display:none}
+</style>
+<header>
+<a id="direct" hidden>Open Kidzy Insight directly</a>
+<details id="preferences"><summary>Bill notifications</summary>
+<p>Add this site to your iPhone Home Screen from Safari, then open it from its icon.</p>
+<label>Notification setup key <input id="key" type="password" autocomplete="off"></label>
+<button id="enable" disabled>Enable bill notifications</button>
+<p id="status" role="status"></p>
+</details>
+</header>
+<iframe id="insight" title="Kidzy Insight"></iframe>
+<script type="module" src="/notifications.js"></script>
+</html>
