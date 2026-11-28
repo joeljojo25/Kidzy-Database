@@ -1,7 +1,7 @@
 self.addEventListener('push', event => {
   const data = event.data.json();
   event.waitUntil(self.registration.showNotification('New Kidzy bill', {
-    body:data.body, tag:data.id, icon:'/icon.png'
+    body:data.body, tag:data.id, icon:'/kidzy-k.png'
   }));
 });
 self.addEventListener('notificationclick', event => {
