@@ -13,14 +13,14 @@ body{display:flex;flex-direction:column}
 .header{height:20vh;min-height:136px;background:#fff;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;padding:8px 24px;box-shadow:0 2px 10px rgba(0,0,0,.08);flex-shrink:0}
 .logo-frame{grid-column:2;min-width:0;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .logo{display:block;height:125%;width:auto;max-width:100%;object-fit:contain}
-.stats{grid-column:3;justify-self:end;display:flex;gap:12px;align-items:center}
+.stats{grid-column:3;justify-self:end;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:center}
 .stat{background:#f3f7f6;border-radius:18px;padding:12px 18px;text-align:center;min-width:92px}
-.stat b{display:block;font-size:24px;line-height:1}
+.stat b{display:block;font-size:clamp(18px,2.2vw,32px);line-height:1}
 .stat span{display:block;font-size:11px;font-weight:800;color:#70807a;margin-top:5px;letter-spacing:.5px}
-#clock{font-size:18px;font-weight:800;color:#566660;min-width:90px;text-align:right}
+#clock{grid-column:1;grid-row:1;justify-self:start;font-size:clamp(17px,2.4vw,34px);font-weight:800;color:#194a34;white-space:nowrap;font-variant-numeric:tabular-nums}
 .board{flex:1;min-height:0;overflow:hidden;padding:clamp(6px,1.7vh,22px) clamp(8px,1.7vw,24px)}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));height:100%;gap:clamp(6px,1.3vw,18px)}
-.card{background:#fff;border-radius:20px;padding:clamp(4px,1.3vh,18px) clamp(5px,1.1vw,18px);min-width:0;min-height:0;box-shadow:0 5px 18px rgba(40,70,60,.10);border:1px solid rgba(80,100,95,.08);position:relative;display:flex;flex-direction:column}
+.card{background:#fff;border-radius:20px;padding:clamp(4px,1.3vh,18px) clamp(5px,1.1vw,18px);min-width:0;min-height:0;box-shadow:0 5px 18px rgba(40,70,60,.10);border:2px solid #2d8f79;position:relative;display:flex;flex-direction:column}
 .name{font-size:clamp(10px,1.8vw,24px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}
 .type{font-size:13px;font-weight:800;color:#7a8783;margin-top:6px}
 .timer{font-size:clamp(14px,min(3.6vw,6vh),48px);font-weight:900;line-height:1;margin-top:clamp(3px,2vh,24px);letter-spacing:-1px}
@@ -41,17 +41,17 @@ body{display:flex;flex-direction:column}
 .footer{height:34px;padding:0 24px 10px;display:flex;justify-content:space-between;font-size:11px;color:#87938f;flex-shrink:0}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .critical .timer,.critical .fill{animation:pulse 1s infinite}
-@media(max-width:1000px){.header{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);padding-inline:12px}.stats{gap:5px}.stats .stat{min-width:0;padding:8px}.stats #clock{min-width:0;font-size:14px;white-space:nowrap}}
-@media(max-width:560px){.header{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:2px}.logo-frame,.stats{grid-column:1}.stats{justify-self:center}}
+@media(max-width:1000px){.header{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr);padding-inline:12px}.stats{gap:5px}.stats .stat{min-width:0;padding:8px}}
+@media(max-width:560px){.header{display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:2px}.logo-frame{grid-column:1;grid-row:1}.stats{grid-column:1;grid-row:2;justify-self:end}#clock{grid-row:2}}
 </style>
 </head>
 <body>
 <div class="header">
+  <div id="clock"></div>
   <div class="logo-frame"><img class="logo" src="/kidzy-tv-logo.jpg?v=tv-light" alt="KIDZY"></div>
   <div class="stats">
     <div class="stat"><b id="activeCount">0</b><span>PLAYING</span></div>
     <div class="stat"><b id="overCount">0</b><span>OVER TIME</span></div>
-    <div id="clock"></div>
   </div>
 </div>
 <div class="board"><div id="grid" class="grid"></div></div>
