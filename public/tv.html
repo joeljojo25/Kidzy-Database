@@ -10,8 +10,6 @@ html,body{margin:0;width:100%;height:100%;font-family:Arial,Helvetica,sans-serif
 body{display:flex;flex-direction:column}
 .header{height:104px;background:#fff;display:flex;align-items:center;padding:14px 28px;box-shadow:0 2px 10px rgba(0,0,0,.08);gap:28px;flex-shrink:0}
 .logo{height:72px;width:auto;object-fit:contain}
-.title{font-weight:900;font-size:30px;letter-spacing:.5px}
-.subtitle{font-size:15px;color:#71807b;margin-top:4px}
 .stats{margin-left:auto;display:flex;gap:12px;align-items:center}
 .stat{background:#f3f7f6;border-radius:18px;padding:12px 18px;text-align:center;min-width:92px}
 .stat b{display:block;font-size:24px;line-height:1}
@@ -37,21 +35,16 @@ body{display:flex;flex-direction:column}
 .times{display:flex;justify-content:space-between;margin-top:9px;font-size:11px;color:#7b8884;font-weight:700}
 .badge{margin-top:auto;padding-top:12px;font-size:12px;font-weight:900;color:#6f7c77;text-transform:uppercase;letter-spacing:.4px}
 .badge.over{color:#c92828}
-.empty{height:100%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:#a0aca8}
 .footer{height:34px;padding:0 24px 10px;display:flex;justify-content:space-between;font-size:11px;color:#87938f;flex-shrink:0}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 .critical .timer,.critical .fill{animation:pulse 1s infinite}
 @media(max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.timer{font-size:42px}.name{font-size:21px}}
-@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.header{height:90px}.logo{height:60px}.title{font-size:24px}}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.header{height:90px}.logo{height:60px}}
 </style>
 </head>
 <body>
 <div class="header">
   <img class="logo" src="/kidzy-tv-logo.jpg" alt="KIDZY">
-  <div>
-    <div class="title">LIVE PLAY AREA</div>
-    <div class="subtitle">Current sessions &nbsp;•&nbsp; Updated automatically</div>
-  </div>
   <div class="stats">
     <div class="stat"><b id="activeCount">0</b><span>PLAYING</span></div>
     <div class="stat"><b id="overCount">0</b><span>OVER TIME</span></div>
@@ -59,40 +52,31 @@ body{display:flex;flex-direction:column}
   </div>
 </div>
 <div class="board"><div id="grid" class="grid"></div></div>
-<div class="footer"><span>KIDZY INDOOR SOFT PLAY ZONE</span><button id="keepAwake" type="button" style="padding:6px 10px;border:1px solid #c9ddd2;border-radius:8px;background:white;color:#17452c">Keep screen awake</button><span id="updated">Updating...</span></div>
+<div class="footer"><span>KIDZY INDOOR SOFT PLAY ZONE</span><span id="connectionStatus"></span></div>
 <script>
-const awakeButton = document.getElementById('keepAwake');
 let screenLock = null;
 let requestingScreenLock = false;
 
-function requestScreenLock() {
+async function requestScreenLock() {
   if (document.visibilityState !== 'visible' || requestingScreenLock ||
-      (screenLock && !screenLock.released)) return;
-  if (!navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
-    awakeButton.textContent = 'Keep awake unavailable';
-    awakeButton.disabled = true;
-    return;
-  }
+      !navigator.wakeLock || (screenLock && !screenLock.released)) return;
   requestingScreenLock = true;
-  navigator.wakeLock.request('screen').then(function(lock) {
-    screenLock = lock;
-    awakeButton.textContent = 'Screen awake';
-    awakeButton.disabled = true;
-    lock.addEventListener('release', function() {
+  try {
+    screenLock = await navigator.wakeLock.request('screen');
+    screenLock.addEventListener('release', function() {
       screenLock = null;
-      awakeButton.textContent = 'Keep screen awake';
-      awakeButton.disabled = false;
     });
-  }).catch(function() {
-    awakeButton.textContent = 'Retry keep awake';
-    awakeButton.title = 'This browser or embedded page may block screen wake lock.';
-  }).then(function() {
+  } catch (_) {
+    // Retry when the display is visible or receives input.
+  } finally {
     requestingScreenLock = false;
-  });
+  }
 }
 
-awakeButton.addEventListener('click', requestScreenLock);
 document.addEventListener('visibilitychange', requestScreenLock);
+document.addEventListener('click', requestScreenLock);
+document.addEventListener('keydown', requestScreenLock);
+setInterval(requestScreenLock, 15000);
 requestScreenLock();
 
 const REFRESH_MS=5000;
@@ -129,7 +113,7 @@ function render(){
   const grid=document.getElementById('grid');
   let over=0;
   if(!lastSessions.length){
-    grid.innerHTML='<div class="empty" style="grid-column:1/-1">NO CHILDREN PLAYING RIGHT NOW</div>';
+    grid.textContent = '';
     document.getElementById('activeCount').textContent='0';
     document.getElementById('overCount').textContent='0';
     return;
@@ -170,11 +154,9 @@ async function fetchSessions(){
     if (!Array.isArray(data)) throw new Error('Invalid session data');
     lastSessions = data;
     render();
-    document.getElementById('updated').textContent = 'Updated ' + new Date().toLocaleTimeString([], {
-      hour:'numeric', minute:'2-digit', second:'2-digit'
-    });
+    document.getElementById('connectionStatus').textContent = '';
   } catch (_) {
-    document.getElementById('updated').textContent = 'Connection error — retrying...';
+    document.getElementById('connectionStatus').textContent = 'Connection error — retrying...';
   } finally {
     loadingSessions = false;
   }
